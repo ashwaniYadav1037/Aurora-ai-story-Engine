@@ -8,7 +8,7 @@ Turn a story idea into a narrated MP3 on your own machine. Pick a genre, narrato
 | --- | --- |
 | [![A mystery prompt about a violinist in the Aurora studio](docs/studio.png)](docs/studio.png) | [![Playing the resulting story with a live audio spectrum and MP3 download](docs/player.png)](docs/player.png) |
 
-Click either screenshot for the full view. Both were captured during the same generation run.
+Both screenshots show the same run. [Follow the generation flow](docs/flow.md).
 
 ## How Aurora differs
 
