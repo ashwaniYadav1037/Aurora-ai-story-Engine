@@ -1,0 +1,5 @@
+149984ff0aedb53d9d5a0051f5ce5d0532bca5237d7a8f16ec624d4d98904dd1  models/en_GB-alan-medium.onnx
+7031e69a78c5341023de991664157704abc5c2e1e8068cdf0e91c7338fcfe685  models/en_GB-alan-medium.onnx.json
+5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f  models/en_US-lessac-medium.onnx
+efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0  models/en_US-lessac-medium.onnx.json
+1adf0b11065d8ad2e8123ea110d1ec956dab4ab038eab665614adba04b6c3370  models/model.gguf

@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+models/
+dist/
+library/
+.npmrc
+test-output/
+
+.env
+.env.*
+public/story*.mp3
