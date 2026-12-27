@@ -29,4 +29,9 @@ With the app running and Chromium installed at /usr/bin/chromium or CHROME set t
 
 - [Qwen2.5 1.5B Instruct Q4_K_M](https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF)
 - Piper voices [Lessac, displayed as Iris](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium) and [Alan](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/alan/medium)
-- Original instrumental bed generated with Sound. Cover images and panoramic adaptation of the supplied reference created with ImageGen. Inter, Manrope and Instrument Serif are served locally through Fontsource.
+- Original instrumental bed and six sound effects generated with Sound. Cover images and panoramic adaptation of the supplied reference created with ImageGen. Inter, Manrope and Instrument Serif are served locally through Fontsource.
+
+
+## Version 2
+
+Run `npm run test:audio` against an idle running server to check the narration workflow with adaptive delivery, effects and music enabled and disabled. The test removes its own recordings. Existing stories need no migration. Select **Sound** in the studio to change settings for future recordings. Only English narration is supported.

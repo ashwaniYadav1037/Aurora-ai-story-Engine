@@ -40,7 +40,12 @@ const items = [
 ];
 let stories = [];
 for (const [cover, [title, genre, voice, text]] of items.entries()) {
-  const duration = await render("public/story" + cover, text, voice);
+  const { duration, segments } = await render(
+    "public/story" + cover,
+    text,
+    voice,
+    { genre },
+  );
   stories.push({
     id: String(cover),
     title,
@@ -49,6 +54,7 @@ for (const [cover, [title, genre, voice, text]] of items.entries()) {
     text,
     cover: cover % 4,
     duration,
+    segments,
     url: "/story" + cover + ".mp3",
   });
   console.log(title, duration);

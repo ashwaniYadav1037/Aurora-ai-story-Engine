@@ -1,12 +1,13 @@
 {
   "name": "aurora",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Generate and narrate short fiction locally with Qwen, Piper and FFmpeg.",
   "main": "server.js",
   "scripts": {
-    "test": "node test.js",
+    "test": "node --test scenes.test.js && node test.js",
     "start": "node server.js",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "test:audio": "node narration-test.js"
   },
   "keywords": [],
   "author": "",

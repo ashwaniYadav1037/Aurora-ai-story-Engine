@@ -1,14 +1,16 @@
-# Aurora · AI Story Engine
+# Aurora · AI Story Engine v2
 
-Turn a story idea into a narrated MP3 on your own machine. Pick a genre, narrator and target length. Aurora writes the story, records the narration and mixes in an optional instrumental score. No API keys required.
+Generate a short story from an idea or narrate up to 3,000 characters of your own English text. Aurora runs locally and exports an MP3 without API keys.
 
-## From prompt to playback
+## Listen to your own writing
 
-| Studio | Generated story |
+| Narrate text | Jump to a sentence |
 | --- | --- |
-| [![A mystery prompt about a violinist in the Aurora studio](docs/studio.png)](docs/studio.png) | [![Playing the resulting story with a live audio spectrum and MP3 download](docs/player.png)](docs/player.png) |
+| [![Narration studio with a short passage](docs/narrate.png)](docs/narrate.png) | [![Playing a passage with a timestamped transcript](docs/timeline.png)](docs/timeline.png) |
 
-Both screenshots show the same run. [Follow the generation flow](docs/flow.md).
+Try **Narrate text → Try a passage → Create audio**. Open **Read transcript** and select “Run!” to hear the change in pace. Under **Sound**, switch adaptive narration, scene effects and music on or off independently.
+
+Delivery uses punctuation and keyword rules. Six original effects match common scene cues. [See the audio pipeline](docs/flow.md).
 
 ## How Aurora differs
 

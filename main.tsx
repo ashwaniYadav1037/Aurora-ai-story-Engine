@@ -40,6 +40,7 @@ type Story = {
   text: string;
   cover: number;
   prompt?: string;
+  segments?: { line: string; start: number; tone: string; effect?: string }[];
 };
 const genres = [
   "Sci-Fi",
@@ -119,6 +120,16 @@ function Player({ s }: { s: Story }) {
       {error && (
         <p role="alert">Audio unavailable. Reopen this story to retry.</p>
       )}
+      {s.segments?.length ? (
+        <div className="delivery">
+          {(() => {
+            const cue = s.segments!.filter((x) => x.start <= pos).pop();
+            return cue
+              ? cue.tone + (cue.effect ? " · " + cue.effect : "")
+              : "Opening";
+          })()}
+        </div>
+      ) : null}
       <canvas ref={bars} width="800" height="100" />
       <div className="row">
         <small>{time(pos)}</small>
@@ -175,7 +186,31 @@ function Player({ s }: { s: Story }) {
       </div>
       <details>
         <summary>Read transcript</summary>
-        <p>{s.text}</p>
+        {s.segments?.length ? (
+          <div className="timeline">
+            {s.segments.map((part, i, all) => (
+              <button
+                key={i}
+                aria-current={
+                  pos >= part.start && pos < (all[i + 1]?.start ?? Infinity)
+                }
+                onClick={() => {
+                  const a = ref.current!;
+                  a.currentTime = part.start;
+                  a.play().catch(() => fail(true));
+                }}
+              >
+                <span>
+                  {time(part.start)} · {part.tone}
+                  {part.effect ? " · " + part.effect : ""}
+                </span>
+                {part.line}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p>{s.text}</p>
+        )}
       </details>
     </>
   );
@@ -210,10 +245,17 @@ function Modal({
 }
 function App() {
   const [page, go] = useState("Studio"),
-    [prompt, type] = useState(""),
+    [idea, setIdea] = useState(""),
+    [script, setScript] = useState(false),
+    [copy, setCopy] = useState(""),
+    [adaptive, A] = useState(localStorage.adaptive !== "off"),
+    [effects, D] = useState(localStorage.effects !== "off"),
     [genre, G] = useState("Sci-Fi"),
     [voice, V] = useState("Iris"),
     [length, L] = useState("1 min");
+  const prompt = script ? copy : idea,
+    type = script ? setCopy : setIdea,
+    limit = script ? 3000 : 500;
   const [music, M] = useState(localStorage.music !== "off"),
     [samples, S] = useState<Story[]>([]),
     [mine, U] = useState<Story[]>([]),
@@ -262,9 +304,13 @@ function App() {
   }, []);
   async function create() {
     E("");
-    if (!prompt.trim()) {
+    if (!/[a-zA-Z0-9]/.test(prompt)) {
       box.current?.focus();
-      E("Enter a story idea or try Surprise me.");
+      E(
+        script
+          ? "Paste an English passage to narrate."
+          : "Enter an English story idea or try Surprise me.",
+      );
       return;
     }
     B("Starting your story");
@@ -278,11 +324,14 @@ function App() {
           voice,
           length: parseInt(length),
           music,
+          script,
+          effects,
+          adaptive,
         }),
       });
       if (!response.ok) throw Error();
       job.current = (await response.json()).id;
-      B("Writing your story");
+      B(script ? "Preparing narration" : "Writing your story");
     } catch {
       B("");
       E(
@@ -384,11 +433,44 @@ function App() {
             Create cinematic stories with AI narration and immersive sound.
           </p>
           <div className="composer">
+            <div className="modes">
+              <button
+                aria-pressed={!script}
+                onClick={() => {
+                  setScript(false);
+                  E("");
+                }}
+              >
+                <Sparkles size={15} />
+                Story idea
+              </button>
+              <button
+                aria-pressed={script}
+                onClick={() => {
+                  setScript(true);
+                  E("");
+                }}
+              >
+                <Mic size={15} />
+                Narrate text
+              </button>
+              <button
+                aria-label="Audio settings"
+                onClick={() => open("settings")}
+              >
+                <Settings size={15} />
+                Sound
+              </button>
+            </div>
             <textarea
               ref={box}
-              aria-label="Story idea"
-              placeholder="Describe your story idea, a character, or a world..."
-              maxLength={500}
+              aria-label={script ? "Narration text" : "Story idea"}
+              placeholder={
+                script
+                  ? "Paste your own English story. Aurora will read it as written."
+                  : "Describe your story idea, a character, or a world..."
+              }
+              maxLength={limit}
               value={prompt}
               onChange={(e) => {
                 type(e.target.value);
@@ -398,32 +480,43 @@ function App() {
             <div className="utility">
               <button
                 onClick={() => {
-                  type(ideas[(ideas.indexOf(prompt) + 1) % ideas.length]);
+                  type(
+                    script
+                      ? "Rain slid down the window. In the silence, I heard my name. Run! I shouted. On the stairs, a pair of muddy footprints appeared, one by one."
+                      : ideas[(ideas.indexOf(prompt) + 1) % ideas.length],
+                  );
                   E("");
                 }}
               >
                 <Dices size={17} />
-                Surprise me
+                {script ? "Try a passage" : "Surprise me"}
               </button>
-              <small>{prompt.length} / 500</small>
+              <small>
+                {prompt.length} / {limit}
+              </small>
             </div>
             <div className="options">
               {selector(Drama, "Genre", genre, genres, G)}
               {selector(Mic, "Narrator", voice, ["Iris", "Alan"], V)}
-              {selector(
-                Clock3,
-                "Target duration",
-                length,
-                ["1 min", "2 min", "3 min"],
-                L,
-              )}
+              {!script &&
+                selector(
+                  Clock3,
+                  "Target duration",
+                  length,
+                  ["1 min", "2 min", "3 min"],
+                  L,
+                )}
               <button disabled={!!busy} className="primary" onClick={create}>
                 {busy ? (
                   <LoaderCircle className="spin" />
                 ) : (
                   <Sparkles size={19} />
                 )}
-                {busy ? "Generating…" : "Generate story"}
+                {busy
+                  ? "Generating…"
+                  : script
+                    ? "Create audio"
+                    : "Generate story"}
               </button>
             </div>
           </div>
@@ -540,12 +633,47 @@ function App() {
           {modal === "settings" && (
             <>
               <h2>Studio settings</h2>
-              <p>Audio for new stories</p>
+              <p>Changes apply to new recordings.</p>
+              <div className="row">
+                <AudioLines />
+                Adaptive narration
+                <input
+                  aria-label="Adaptive narration"
+                  type="checkbox"
+                  checked={adaptive}
+                  onChange={() => {
+                    localStorage.adaptive = adaptive ? "off" : "on";
+                    A(!adaptive);
+                  }}
+                />
+              </div>
+              <p className="hint">
+                Adjust pace, volume and pauses using dialogue, punctuation and
+                mood words.
+              </p>
+              <div className="row">
+                <Headphones />
+                Scene effects
+                <input
+                  aria-label="Scene effects"
+                  type="checkbox"
+                  checked={effects}
+                  onChange={() => {
+                    localStorage.effects = effects ? "off" : "on";
+                    D(!effects);
+                  }}
+                />
+              </div>
+              <p className="hint">
+                Match rain, surf, footsteps, forest, fire and spacecraft sounds
+                to the text.
+              </p>
               <div className="row">
                 <Music2 />
                 Background score
                 <input
                   type="checkbox"
+                  aria-label="Background score"
                   checked={music}
                   onChange={() => {
                     localStorage.music = music ? "off" : "on";
